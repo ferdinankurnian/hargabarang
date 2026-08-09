@@ -6,6 +6,7 @@ import {
   getAllItems,
   getCategories,
   getItemById,
+  getStats,
   type UpsertItemInput,
   upsertItem,
 } from "@/lib/items";
@@ -20,6 +21,21 @@ export async function fetchItem(id: string) {
 
 export async function fetchCategories() {
   return getCategories();
+}
+
+export async function fetchStats() {
+  try {
+    return await getStats();
+  } catch {
+    return {
+      itemCount: 0,
+      variantCount: 0,
+      kategoriCount: 0,
+      withFotoCount: 0,
+      connected: false,
+      usingTurso: Boolean(process.env.TURSO_DATABASE_URL),
+    };
+  }
 }
 
 export async function saveItem(input: UpsertItemInput) {

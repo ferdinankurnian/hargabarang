@@ -1,12 +1,13 @@
 "use client";
 
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
   { href: "/", label: "Cari", Icon: Search },
   { href: "/item/new", label: "Tambah", Icon: Plus },
+  { href: "/settings", label: "Settings", Icon: Settings },
 ] as const;
 
 export function BottomNav() {
@@ -17,7 +18,9 @@ export function BottomNav() {
       <div className="mx-auto flex w-full max-w-lg">
         {TABS.map(({ href, label, Icon }) => {
           const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+            href === "/"
+              ? pathname === "/"
+              : pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link
               key={href}

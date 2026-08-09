@@ -98,6 +98,43 @@ export async function getCategories(): Promise<string[]> {
   );
 }
 
+export type DbStats = {
+  itemCount: number;
+  variantCount: number;
+  kategoriCount: number;
+  withFotoCount: number;
+  connected: boolean;
+  usingTurso: boolean;
+};
+
+export async function getStats(): Promise<DbStats> {
+  await ensureInit();
+  const db = getDb();
+
+  const [itemsRes, variantsRes, kategoriRes, fotoRes] = await Promise.all([
+    db.execute(`SELECT COUNT(*) AS c FROM items`),
+    db.execute(`SELECT COUNT(*) AS c FROM variants`),
+    db.execute(
+      `SELECT COUNT(DISTINCT kategori) AS c FROM items WHERE kategori IS NOT NULL AND kategori != ''`,
+    ),
+    db.execute(
+      `SELECT COUNT(*) AS c FROM items WHERE foto IS NOT NULL AND foto != ''`,
+    ),
+  ]);
+
+  const num = (rows: unknown) =>
+    Number((rows as { c: number | string | bigint }[])[0]?.c ?? 0);
+
+  return {
+    itemCount: num(itemsRes.rows),
+    variantCount: num(variantsRes.rows),
+    kategoriCount: num(kategoriRes.rows),
+    withFotoCount: num(fotoRes.rows),
+    connected: true,
+    usingTurso: Boolean(process.env.TURSO_DATABASE_URL),
+  };
+}
+
 export type UpsertItemInput = {
   id?: string;
   nama: string;
