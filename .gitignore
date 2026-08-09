@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local sqlite
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Serwist generated (if any)
+public/sw.js
+public/sw.js.map
+public/swe-worker*

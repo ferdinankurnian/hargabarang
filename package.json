@@ -10,17 +10,24 @@
     "format": "biome format --write"
   },
   "dependencies": {
+    "@libsql/client": "^0.17.4",
+    "lucide-react": "^1.30.0",
     "next": "16.3.0",
     "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "react-dom": "19.2.8",
+    "uuid": "^14.0.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
+    "@serwist/turbopack": "^9.5.12",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/uuid": "^11.0.0",
     "babel-plugin-react-compiler": "1.0.0",
+    "esbuild": "^0.28.2",
+    "serwist": "^9.5.12",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
