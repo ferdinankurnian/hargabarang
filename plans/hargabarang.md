@@ -1,62 +1,67 @@
-# Hargabarang
+# hargabarang — migrasi Next.js → Lakebed
 
-## Apa itu?
-App buat cek & atur harga barang di toko — **bukan kasir**. Gak ada transaksi, gak ada struk, gak ada pembayaran. Fokusnya cuma satu: "barang ini harganya berapa & ada variant apa aja."
+## Kenapa pindah
 
-## Buat siapa?
-Single user, single toko. Multi-toko/multi-user itu urusan jauh belakangan, bukan concern sekarang.
+Versi Next.js (sekarang di `hargabarang-old/`) kerasa lambat di navigasi item
+detail karena dynamic route gak keprefetch tanpa `loading.tsx`, dan
+benerinnya butuh ngerti prefetch scheduler Next.js secara detail. Keputusan:
+pindah ke [Lakebed](https://docs.lakebed.dev) — SPA + query reaktif
+(mirip Convex), gak ada konsep prefetch/dynamic-route sama sekali karena
+semua client-side routed dan `useQuery` live-subscribe ke server.
 
-## Core value
-- Gak perlu inget2 harga di kepala atau bongkar catatan
-- Barang bervariant (ukuran/warna/dll) kecatet rapi, gak nunjung jadi satu row campur aduk
-- Ada foto biar gampang dikenalin pas nyari di rak
+**Trade-off yang udah disetujui (bukan gw putusin sepihak):** Lakebed v0
+gak punya PWA/service-worker/IndexedDB-offline sama sekali. Fitur offline
+read + installable app di versi lama **hilang**, gak ada penggantinya di
+framework ini sekarang. Kalau nanti Lakebed nambahin ini, baru bisa
+diadopsi ulang.
 
-## Bukan ini (scope boundary)
-- ❌ Sistem kasir/pembayaran
-- ❌ Inventory management berat (stok opname, laporan, dll)
-- ❌ Barcode scanner / AI object detection — manual add
+**Perubahan arah dari draft awal:** draft pertama gw pake cart
+localStorage-only (niru versi lama persis). User minta pake native Lakebed
+sepenuhnya — db built-in buat semua data termasuk cart, auth built-in
+(`ctx.auth`) buat identify user, bukan localStorage. Cart sekarang
+server-side, reaktif, sinkron lintas device kalau user sama.
 
 ## Stack
-- **Next.js 16** (App Router, Turbopack)
-- **PWA** (manifest + service worker) — installable, jalan offline di dalem toko
-- **bun** sebagai package manager & dev server
-- **Turso** — SQLite server-side, setup cepet (bikin DB, copy connection string + token, connect pake `@libsql/client`). Offline: **Turso Sync** — device punya local replica, baca/tulis instan, auto push/pull ke server pas online
-- Foto: `<input type="file" capture="environment">` — ambil dari kamera langsung, no ML
 
-## Data model
-```
-items
-  - id
-  - nama
-  - deskripsi
-  - kategori
-  - foto
+- Lakebed (capsule), versi terbaru dari `npx lakebed@latest`
+- Preact (client, built-in)
+- Tailwind classes langsung di JSX (no build step, built-in)
+- DB: `ctx.db` (built-in, engine gak dipublish ke docs)
+- Auth: `ctx.auth` — guest auth otomatis, gak perlu login buat pakai app;
+  opsional upgrade ke Google sign-in kalau nanti mau multi-device/history
+  per akun beneran.
+- Storage foto: `client.storage.upload(file, { public: true })` → dapet
+  URL, disimpen sebagai string field. Ganti dari `compressImage` canvas +
+  data URL di versi lama (data URL kegedean buat disimpen sebagai field
+  string di db baru).
 
-variants
-  - id
-  - item_id (FK -> items)
-  - nama_variant   (misal "Merah - L")
-  - harga
-```
-Item tanpa variant tetep punya 1 row default di `variants`, biar query konsisten gak usah cabang logic.
+## Status implementasi
 
-## Screens (mobile-first)
-1. **Home** — search bar (real-time filter, bukan tekan enter) + grid item
-2. **Detail item** — foto + list variant & harganya, counter (+/-) per variant buat masukin ke keranjang
-3. **Add/edit item** — form + upload foto, tambah variant dinamis
-4. **Kategori** — tag bebas, bukan hierarki nested, buat filter
-5. **Total bar** — floating di bawah layar, muncul kalo keranjang ada isi, nampilin total + tombol clear
+### Done
+- [x] `hargabarang-old/` = Next.js lama, di-preserve utuh, gak disentuh lagi
+- [x] Capsule baru discaffold: `npx lakebed new hargabarang --template todo`
+- [x] `server/index.ts` — schema `items` + `variants` + `carts`, queries
+      (`items`, `item`, `categories`, `stats`, `cartItems`, `cartCount`),
+      mutations (`saveItem`, `deleteItem`, `addToCart`, `setCartQty`, `clearCart`)
+- [x] `shared/types.ts` — tipe Item/Variant/CartLine/Stats
+- [x] `client/lib/format.ts` — formatRupiah + parseHarga
+- [x] `client/lib/cart.ts` — `useCart()` di atas query/mutation server (no localStorage)
+- [x] `client/lib/image.ts` — compressImage → File JPEG (maxEdge 800)
+- [x] Komponen: BottomNav, ItemCard, PhotoUpload, TotalBar, CartDrawer
+- [x] Pages: HomePage, ItemDetailPage, ItemFormPage, SettingsPage
+- [x] `client/index.tsx` — Router routes `/`, `/tambah`, `/item/:id`,
+      `/item/:id/edit`, `/settings`, `*`
 
-## Fitur
-- Search real-time by nama
-- 1 foto per item
-- Kategori (flat tag)
-- Item + variant (minimal 1 variant per item)
-- Offline-first, sync ke server (Turso)
-- Keranjang sementara — counter (+/-) per variant, nampilin total, tombol clear. State-nya di **localStorage** (device doang, tahan app kill/reload), ilang cuma pas ditekan clear — gak pernah nyampe server/DB, gak ada histori
+### Belum — kerja berikutnya
 
-## Gak akan ada (final, bukan "nanti")
-- Stok — resiko nyeret balik ke logic kasir
-- Sistem kasir/pembayaran
-- Keranjang disimpen jadi transaksi/histori pembelian — ilang pas clear
-- Barcode scanner / AI object detection
+1. Polish UI residual (drawer, settings, form) — ongoing.
+2. ~~**Multi-user toko (owner + employee)**~~ — **DONE** (lihat [`plans/store-members.md`](./store-members.md)).
+3. Deploy / domain sudah jalan (`hargabarang.lakebed.app`); re-deploy setelah perubahan.
+
+## Yang sengaja ditinggal dari versi lama
+
+- Offline read (IndexedDB cache) — gak ada equivalent, lihat trade-off di
+  atas.
+- Installable PWA / service worker — sama, gak ada equivalent.
+- `hargabarang.db` (SQLite lokal) / Turso — diganti total sama `ctx.db`
+  built-in Lakebed.
