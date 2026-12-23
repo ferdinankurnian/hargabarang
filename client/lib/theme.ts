@@ -23,8 +23,20 @@ function getInitialTheme(): Theme {
 let theme: Theme = getInitialTheme();
 const listeners = new Set<(theme: Theme) => void>();
 
+function syncSystemBarColor(next: Theme) {
+  if (typeof document === "undefined") return;
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    document.head.appendChild(meta);
+  }
+  meta.content = next === "dark" ? "#151b16" : "#f6faf6";
+}
+
 function applyTheme(next: Theme) {
   theme = next;
+  syncSystemBarColor(next);
   try {
     window.localStorage.setItem(STORAGE_KEY, next);
   } catch {
@@ -42,6 +54,8 @@ export function setTheme(next: Theme) {
 export function toggleTheme() {
   applyTheme(theme === "dark" ? "light" : "dark");
 }
+
+syncSystemBarColor(theme);
 
 export function useTheme() {
   const [value, setValue] = useState(theme);

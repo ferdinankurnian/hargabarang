@@ -171,7 +171,7 @@ export default capsule({
           scope: "/",
           display: "standalone",
           background_color: "#f6faf6",
-          theme_color: "#286b50",
+          theme_color: "#f6faf6",
           icons: [
             {
               src: "/favicon.svg",
