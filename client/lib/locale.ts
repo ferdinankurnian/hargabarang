@@ -41,6 +41,10 @@ const messages = {
     "book.numberPlaceholder": "Masukkan nomor atau token",
     "book.add": "Tambah ke Buku",
     "book.empty": "Belum ada catatan di Buku.",
+    "book.filterAll": "Semua",
+    "book.filterPhone": "Nomor HP",
+    "book.filterPln": "ID PLN",
+    "book.category": "Jenis nomor",
 
     // App shell / index
     "app.checkingSession": "Memeriksa sesi...",
@@ -227,6 +231,10 @@ const messages = {
     "book.numberPlaceholder": "Enter a number or token",
     "book.add": "Add to Book",
     "book.empty": "No entries in Book yet.",
+    "book.filterAll": "All",
+    "book.filterPhone": "Phone number",
+    "book.filterPln": "PLN ID",
+    "book.category": "Number type",
 
     // App shell / index
     "app.checkingSession": "Checking session...",

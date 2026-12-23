@@ -225,6 +225,7 @@ export default capsule({
       storeId: id("stores"),
       nama: string(),
       nomor: string(),
+      kategori: string().default(""),
     }).index("by_store", ["storeId"]),
 
     variants: table({
@@ -543,17 +544,18 @@ export default capsule({
   },
 
   mutations: {
-    saveBookEntry: mutation(async (ctx, storeId: string, nama: string, nomor: string) => {
+    saveBookEntry: mutation(async (ctx, storeId: string, nama: string, nomor: string, kategori: string) => {
       if (!requireAuth(ctx) || !(await membership(ctx, storeId))) return null;
       if (!nama.trim() || !nomor.trim()) return null;
-      return (await ctx.db.bookEntries.insert({ storeId, nama: nama.trim(), nomor: nomor.trim() })).id;
+      const kind = kategori === "pln" ? "pln" : "hp";
+      return (await ctx.db.bookEntries.insert({ storeId, nama: nama.trim(), nomor: nomor.trim(), kategori: kind })).id;
     }),
-    updateBookEntry: mutation(async (ctx, storeId: string, entryId: string, nama: string, nomor: string) => {
+    updateBookEntry: mutation(async (ctx, storeId: string, entryId: string, nama: string, nomor: string, kategori: string) => {
       if (!requireAuth(ctx) || !(await membership(ctx, storeId))) return false;
       if (!nama.trim() || !nomor.trim()) return false;
       const entry = await ctx.db.bookEntries.get(entryId);
       if (entry?.storeId !== storeId) return false;
-      await ctx.db.bookEntries.update(entryId, { nama: nama.trim(), nomor: nomor.trim() });
+      await ctx.db.bookEntries.update(entryId, { nama: nama.trim(), nomor: nomor.trim(), kategori: kategori === "pln" ? "pln" : "hp" });
       return true;
     }),
     deleteBookEntry: mutation(async (ctx, storeId: string, entryId: string) => {
